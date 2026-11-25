@@ -1,51 +1,33 @@
 <p align="left"><img alt="OSPTEK" src="./images/logo.png" width="200" /></p>
 
-<h1 align="center">OSPTEK ESP32-S3-Touch-4-Pro 触摸屏面板</h1>
+<h1 align="center">ESP32-S3 Touch LCD 4 · Pro</h1>
 
-<p align="center"><b>86 型面板 · 触摸交互 · RS485 · 板载音频</b></p>
+<p align="center">触摸、音频与现场通信，集中在一块面板上。</p>
 
 <p align="center"><a href="./README_EN.md">English</a> | 简体中文</p>
 
-<p align="center">
-  <img alt="MCU: ESP32-S3" src="https://img.shields.io/badge/MCU-ESP32--S3-E7352C?style=flat-square" />
-  <img alt="Display: 4 inch 480x480" src="https://img.shields.io/badge/Display-4%22_480%C3%97480-3498DB?style=flat-square" />
-  <img alt="Audio: ES8311" src="https://img.shields.io/badge/Audio-ES8311_%2B_NS4150B-9B59B6?style=flat-square" />
-  <img alt="RS485" src="https://img.shields.io/badge/Interface-RS485-F39C12?style=flat-square" />
-</p>
+<p align="center"><img alt="OSPTEK ESP32-S3-Touch-4-Pro 产品宣传图" src="./docs/images/banner-v2.png" width="100%" /></p>
 
-<p align="center"><img alt="OSPTEK ESP32-S3-Touch-4-Pro 产品宣传图" src="./images/product.png" width="420" /></p>
+<p align="center"><sub>屏幕界面为视觉设计示意，实际运行界面取决于所烧录的固件。 <a href="./images/product-ui-v2.png">查看产品界面预览</a></sub></p>
 
-## 目录
+## 产品概览
 
-- [产品简介](#产品简介)
-- [产品特性](#产品特性)
-- [规格参数](#规格参数)
-- [屏幕](#屏幕)
-- [硬件资源](#硬件资源)
-- [示例工程](#示例工程)
-- [仓库结构](#仓库结构)
-- [相关资料](#相关资料)
-- [购买链接](#购买链接)
-- [技术支持](#技术支持)
+Pro 版在 3.95 英寸 480×480 触摸屏和 **ESP32-S3-WROOM-1-N16R8** 基础上，加入 **ES8311 音频编解码器、NS4150B 功放**、麦克风与喇叭通路。板载 RS485、PCA9557 I²C 扩展及光耦隔离数字 I/O，适合需要声音交互的控制面板。硬件版本对应 **ESP32-S3-Touch-Pro V1.1**。
+
+| 一眼了解 | 配置 |
+| :--- | :--- |
+| **显示** | 3.95 英寸 · 480×480 · ST7701S + FT6336U |
+| **主控** | ESP32-S3 · 16 MB Flash · 8 MB PSRAM |
+| **音频** | ES8311 · NS4150B · MIC / SPEAKER |
+| **扩展** | RS485 · PCA9557 · 光耦隔离 I/O |
+
+本仓库提供 LVGL 9 + RS485 Modbus 专用示例，可从示例工程直接开始。
+
+**从这里开始**　[示例工程](#示例工程) · [硬件资源](#硬件资源) · [相关资料](#相关资料)
+
+**继续了解**　[规格参数](#规格参数) · [屏幕](#屏幕) · [硬件资源](#硬件资源) · [相关资料](#相关资料)
 
 ---
-
-## 产品简介
-
-> 📌 本文档对应 **ESP32-S3-Touch-4-Pro**（原理图：`ESP32-S3-Touch-Pro_V1.1`）。
-
-OSPTEK **ESP32-S3-Touch-4-Pro** 在 Classic 基础能力之上，增加板载音频链路（**ES8311**、功放 **NS4150B**、MIC / SPEAKER），适合需要本地语音交互的中控面板场景。
-
-主控模组同为 **ESP32-S3-WROOM-1-N16R8**，板载 **RS485**、USB Type-C、I²C 等接口。
-
-## 产品特性
-
-- **4 寸方屏触摸**：YDP395BT009-V1，480×480，ST7701S + 电容触摸
-- **ESP32-S3 主控**：Wi-Fi + BLE 5，16 MB Flash + 8 MB PSRAM
-- **Pro 音频**：ES8311 + NS4150B，麦克风 / 喇叭通路
-- **工业总线**：板载 RS485（THVD1406DR）
-- **调试**：CH340K USB 转串口
-- **隔离 I/O**：光耦隔离数字输入 / 输出；PCA9557 I²C 扩展
 
 ## 规格参数
 
@@ -97,7 +79,8 @@ OSPTEK **ESP32-S3-Touch-4-Pro** 在 Classic 基础能力之上，增加板载音
 
 本面板搭载 OSPTEK 自产 TFT 模组 **YDP395BT009-V1**，驱动 IC 为 **ST7701S**，通过主板 LCD FPC 连接；触摸为电容方案（I²C，FT6336U）。
 
-### 模组规格（YDP395BT009-V1）
+<details>
+<summary><strong>查看完整屏幕模组参数 · YDP395BT009-V1</strong></summary>
 
 | 项目 | 规格 |
 | ---- | ---- |
@@ -119,6 +102,8 @@ OSPTEK **ESP32-S3-Touch-4-Pro** 在 Classic 基础能力之上，增加板载音
 | 存储温度 | −30 ℃ ~ +80 ℃ |
 
 触摸侧经同一 FPC 引出 `TP_SCL` / `TP_SDA` / `TP_INT` / `TP_RESET` 等信号，供电典型 2.8–3.3 V。
+
+</details>
 
 ### 屏幕相关资料
 
@@ -146,7 +131,7 @@ OSPTEK **ESP32-S3-Touch-4-Pro** 在 Classic 基础能力之上，增加板载音
 | CH340K | USB 转串口 |
 | THVD1406DR | RS485 收发 |
 | PCA9557 | I²C I/O 扩展 |
-| ES8311 + NS4150 | 音频编解码 / 功放 |
+| ES8311 + NS4150B | 音频编解码 / 功放 |
 | 光耦 | 隔离数字输入 / 输出 |
 | USB Type-C | 供电 / 烧录 |
 | 接线端子 | 外部电源与总线接口 |
@@ -194,7 +179,6 @@ devkit-touch_lcd_4-pro/
 ├── docs/          # 规格书、原理图、86 型外壳 CAD
 └── examples/
 ```
-
 
 ## 相关资料
 

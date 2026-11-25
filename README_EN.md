@@ -1,52 +1,33 @@
 <p align="left"><img alt="OSPTEK" src="./images/logo.png" width="200" /></p>
 
-<h1 align="center">OSPTEK ESP32-S3-Touch-4-Pro Touch Panel</h1>
+<h1 align="center">ESP32-S3 Touch LCD 4 · Pro</h1>
 
-<p align="center"><b>86-Type Panel · Touch UI · RS485 · Onboard Audio</b></p>
+<p align="center">Touch, audio, and field communication in one panel.</p>
 
 <p align="center">English | <a href="./README.md">简体中文</a></p>
 
-<p align="center">
-  <img alt="MCU: ESP32-S3" src="https://img.shields.io/badge/MCU-ESP32--S3-E7352C?style=flat-square" />
-  <img alt="Display: 4 inch 480x480" src="https://img.shields.io/badge/Display-4%22_480%C3%97480-3498DB?style=flat-square" />
-  <img alt="Audio: ES8311" src="https://img.shields.io/badge/Audio-ES8311_%2B_NS4150B-9B59B6?style=flat-square" />
-  <img alt="RS485" src="https://img.shields.io/badge/Interface-RS485-F39C12?style=flat-square" />
-</p>
+<p align="center"><img alt="OSPTEK ESP32-S3-Touch-4-Pro product banner" src="./docs/images/banner-v2.png" width="100%" /></p>
 
-<p align="center"><img alt="OSPTEK ESP32-S3-Touch-4-Pro product image" src="./images/product.png" width="420" /></p>
-
-## Contents
-
-- [Overview](#overview)
-- [Other SKUs in this series](#other-skus-in-this-series)
-- [Features](#features)
-- [Specifications](#specifications)
-- [Display](#display)
-- [Hardware Resources](#hardware-resources)
-- [Examples](#examples)
-- [Repository Structure](#repository-structure)
-- [Documentation](#documentation)
-- [Where to Buy](#where-to-buy)
-- [Support](#support)
-
----
+<p align="center"><sub>Screen UI is a design concept; the running interface depends on the firmware. <a href="./images/product-ui-v2.png">View the product UI preview</a></sub></p>
 
 ## Overview
 
-> 📌 This page is **ESP32-S3-Touch-4-Pro** (schematic: `ESP32-S3-Touch-Pro_V1.1`).
+Pro adds an **ES8311 audio codec, NS4150B amplifier**, and microphone/speaker paths to the 3.95-inch 480×480 display and **ESP32-S3-WROOM-1-N16R8**. It also includes RS485, PCA9557 I²C expansion, and optically isolated digital I/O. The hardware corresponds to **ESP32-S3-Touch-Pro V1.1**.
 
-OSPTEK **ESP32-S3-Touch-4-Pro** adds an onboard audio path (**ES8311**, amp **NS4150B**, MIC / SPEAKER) on top of the Classic feature set.
+| At a glance | Configuration |
+| :--- | :--- |
+| **Display** | 3.95 in · 480×480 · ST7701S + FT6336U |
+| **Processor** | ESP32-S3 · 16 MB Flash · 8 MB PSRAM |
+| **Audio** | ES8311 · NS4150B · MIC / SPEAKER |
+| **Expansion** | RS485 · PCA9557 · isolated I/O |
 
-Module: **ESP32-S3-WROOM-1-N16R8**, with **RS485**, USB Type-C, I²C, and more.
+Start with the dedicated LVGL 9 + RS485 Modbus example in this repository.
 
-## Features
+**Start here**　[Examples](#examples) · [Hardware Resources](#hardware-resources) · [Documentation](#documentation)
 
-- **4" square touch panel**: YDP395BT009-V1, 480×480, ST7701S + capacitive touch
-- **ESP32-S3**: Wi-Fi + BLE 5, 16 MB Flash + 8 MB PSRAM
-- **Pro audio**: ES8311 + NS4150B, microphone / speaker
-- **RS485** onboard (THVD1406DR)
-- **Debug**: CH340K USB-UART
-- **Isolated I/O**: optocoupler digital I/O; PCA9557 I²C expander
+**Explore**　[Specifications](#specifications) · [Display](#display) · [Hardware Resources](#hardware-resources) · [Documentation](#documentation)
+
+---
 
 ## Specifications
 
@@ -98,7 +79,8 @@ Pinout and power tree: see the [schematic](./docs/ESP32-S3-Touch-Pro_V1.1.pdf).
 
 This panel uses OSPTEK TFT module **YDP395BT009-V1**, driver IC **ST7701S**, connected via the LCD FPC; touch is capacitive (I²C, FT6336U).
 
-### Module Specs (YDP395BT009-V1)
+<details>
+<summary><strong>Full display module specifications · YDP395BT009-V1</strong></summary>
 
 | Item | Specification |
 | ---- | ------------- |
@@ -120,6 +102,8 @@ This panel uses OSPTEK TFT module **YDP395BT009-V1**, driver IC **ST7701S**, con
 | Storage temp. | −30 ℃ ~ +80 ℃ |
 
 Touch signals `TP_SCL` / `TP_SDA` / `TP_INT` / `TP_RESET` share the same FPC; supply typically 2.8–3.3 V.
+
+</details>
 
 ### Display Documents
 
@@ -147,7 +131,7 @@ Touch signals `TP_SCL` / `TP_SDA` / `TP_INT` / `TP_RESET` share the same FPC; su
 | CH340K | USB-UART |
 | THVD1406DR | RS485 transceiver |
 | PCA9557 | I²C I/O expander |
-| ES8311 + NS4150 | Audio codec / amp |
+| ES8311 + NS4150B | Audio codec / amp |
 | Optocouplers | Isolated digital I/O |
 | USB Type-C | Power / flash |
 | Terminal block | External power and bus |
@@ -195,7 +179,6 @@ devkit-touch_lcd_4-pro/
 ├── docs/          # datasheets, schematic, shared 86-type enclosure CAD
 └── examples/
 ```
-
 
 ## Documentation
 
