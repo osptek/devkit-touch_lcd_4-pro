@@ -3,6 +3,7 @@ dependencies:
   lvgl/lvgl: 9.2.2
   espressif/esp_lcd_panel_io_additions: 1.0.1
   espressif/esp-modbus: ^2.1.0
+  espressif/esp_codec_dev: ^1.3.4
   lambage/esp_lcd_touch_ft6336u:
     version: ^1.0.8
     override_path: ../components/esp_lcd_touch_ft6336u

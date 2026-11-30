@@ -152,16 +152,16 @@ Pro 版在 3.95 英寸 480×480 触摸屏和 **ESP32-S3-WROOM-1-N16R8** 基础�
 
 ## 示例工程
 
-本型号专用演示：RGB ST7701（480×480）+ FT6336U 触摸、RS485 Modbus、PCA9557。
+本型号专用演示：RGB ST7701（480×480）+ FT6336U 触摸、RS485 Modbus、PCA9557，以及 ES8311 / NS4150B 板载音频自检。工程按 ESP-IDF 6.1 配置。
 
 | 说明 | 路径 |
 | ---- | ---- |
-| ESP32-S3-Touch-4-Pro Demo（LVGL 9 · RS485 Modbus） | [`examples/esp32-s3-touch-lcd-4-pro-demo/`](./examples/esp32-s3-touch-lcd-4-pro-demo/) |
+| Touch-4 Pro 演示（LVGL 9 · RS485 · 板载音频） | [`examples/touch_lcd_4-pro/`](./examples/touch_lcd_4-pro/) |
 
 在已安装 ESP-IDF 的环境下：
 
 ```bash
-cd examples/esp32-s3-touch-lcd-4-pro-demo
+cd examples/touch_lcd_4-pro
 idf.py set-target esp32s3
 idf.py build
 idf.py -p <串口> flash monitor

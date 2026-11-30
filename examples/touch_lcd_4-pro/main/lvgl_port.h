@@ -8,6 +8,7 @@
 
 #include <stdint.h>
 
+#include "esp_attr.h"
 #include "esp_err.h"
 #include "esp_lcd_types.h"
 #include "esp_lcd_touch.h"
@@ -40,7 +41,7 @@ bool lvgl_port_lock(int timeout_ms);
 
 void lvgl_port_unlock(void);
 
-bool lvgl_port_notify_rgb_vsync(void);
+IRAM_ATTR bool lvgl_port_notify_rgb_vsync(void);
 
 #ifdef __cplusplus
 }

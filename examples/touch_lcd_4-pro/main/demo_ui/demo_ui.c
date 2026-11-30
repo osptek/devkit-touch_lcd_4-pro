@@ -2,11 +2,14 @@
 
 #include <stdint.h>
 
+#include "audio_selftest.h"
 #include "lvgl.h"
+#include "lvgl_port.h"
 #include "modbus_port.h"
 
 #define UI_REFRESH_MS 200
-#define CARD_SIZE     180
+#define CARD_W        200
+#define CARD_H        172
 
 static lv_obj_t *s_value_labels[MODBUS_HOLDING_REG_COUNT];
 static const uint32_t s_card_colors[MODBUS_HOLDING_REG_COUNT] = {
@@ -19,6 +22,22 @@ typedef struct {
 } value_button_context_t;
 
 static value_button_context_t s_button_contexts[MODBUS_HOLDING_REG_COUNT][2];
+static lv_obj_t *s_audio_label;
+
+static void audio_status_cb(const char *status)
+{
+    if (s_audio_label == NULL || !lvgl_port_lock(500)) {
+        return;
+    }
+    lv_label_set_text(s_audio_label, status);
+    lvgl_port_unlock();
+}
+
+static void audio_button_cb(lv_event_t *event)
+{
+    (void)event;
+    (void)audio_selftest_request();
+}
 
 static void value_button_cb(lv_event_t *event)
 {
@@ -46,7 +65,7 @@ static void refresh_cb(lv_timer_t *timer)
 void demo_ui_create(void)
 {
     static const lv_point_t positions[MODBUS_HOLDING_REG_COUNT] = {
-        {45, 65}, {255, 65}, {45, 275}, {255, 275},
+        {32, 100}, {248, 100}, {32, 284}, {248, 284},
     };
 
     lv_obj_t *screen = lv_screen_active();
@@ -66,12 +85,31 @@ void demo_ui_create(void)
     lv_obj_set_style_text_font(info, &lv_font_montserrat_14, 0);
     lv_obj_set_style_text_color(info,
                                 lv_color_hex(modbus_port_is_running() ? 0x2E7D32 : 0xC62828), 0);
-    lv_obj_align(info, LV_ALIGN_TOP_MID, 0, 30);
+    lv_obj_align(info, LV_ALIGN_TOP_MID, 0, 28);
+
+    lv_obj_t *audio_button = lv_button_create(screen);
+    lv_obj_set_size(audio_button, 128, 38);
+    lv_obj_align(audio_button, LV_ALIGN_TOP_LEFT, 16, 52);
+    lv_obj_set_style_bg_color(audio_button, lv_color_hex(0x1565C0), 0);
+    lv_obj_add_event_cb(audio_button, audio_button_cb, LV_EVENT_CLICKED, NULL);
+    lv_obj_t *audio_button_label = lv_label_create(audio_button);
+    lv_label_set_text(audio_button_label, "REC");
+    lv_obj_set_style_text_font(audio_button_label, &lv_font_montserrat_16, 0);
+    lv_obj_center(audio_button_label);
+
+    s_audio_label = lv_label_create(screen);
+    lv_label_set_text(s_audio_label, "INIT");
+    lv_obj_set_width(s_audio_label, 310);
+    lv_obj_set_style_text_font(s_audio_label, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_color(s_audio_label, lv_color_hex(0x263238), 0);
+    lv_obj_align(s_audio_label, LV_ALIGN_TOP_LEFT, 156, 62);
+    audio_selftest_set_status_cb(audio_status_cb);
 
     for (size_t i = 0; i < MODBUS_HOLDING_REG_COUNT; ++i) {
         lv_obj_t *card = lv_obj_create(screen);
-        lv_obj_set_size(card, CARD_SIZE, CARD_SIZE);
+        lv_obj_set_size(card, CARD_W, CARD_H);
         lv_obj_set_pos(card, positions[i].x, positions[i].y);
+        lv_obj_set_style_pad_all(card, 8, 0);
         lv_obj_set_style_radius(card, 18, 0);
         lv_obj_set_style_border_width(card, 0, 0);
         lv_obj_set_style_bg_color(card, lv_color_hex(s_card_colors[i]), 0);
@@ -101,10 +139,11 @@ void demo_ui_create(void)
             };
 
             lv_obj_t *button = lv_button_create(card);
-            lv_obj_set_size(button, 68, 46);
+            lv_obj_set_size(button, 72, 42);
+            lv_obj_set_style_pad_all(button, 0, 0);
             lv_obj_align(button,
                          button_index == 0 ? LV_ALIGN_BOTTOM_LEFT : LV_ALIGN_BOTTOM_RIGHT,
-                         button_index == 0 ? 4 : -4, -4);
+                         button_index == 0 ? 0 : 0, 0);
             lv_obj_set_style_bg_color(button, lv_color_hex(0xFFFFFF), 0);
             lv_obj_set_style_bg_color(button, lv_color_hex(0xCFD8DC), LV_STATE_PRESSED);
             lv_obj_add_event_cb(button, value_button_cb, LV_EVENT_CLICKED,

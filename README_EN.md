@@ -152,16 +152,16 @@ Full PDF:
 
 ## Examples
 
-Pro-only demo: RGB ST7701 (480×480) + FT6336U touch, RS485 Modbus, and PCA9557.
+Pro-only demo: RGB ST7701 (480×480) + FT6336U touch, RS485 Modbus, PCA9557, and an ES8311 / NS4150B onboard-audio self-test. The project is configured for ESP-IDF 6.1.
 
 | Description | Path |
 | ----------- | ---- |
-| ESP32-S3-Touch-4-Pro demo (LVGL 9 · RS485 Modbus) | [`examples/esp32-s3-touch-lcd-4-pro-demo/`](./examples/esp32-s3-touch-lcd-4-pro-demo/) |
+| Touch-4 Pro demo (LVGL 9 · RS485 · onboard audio) | [`examples/touch_lcd_4-pro/`](./examples/touch_lcd_4-pro/) |
 
 With ESP-IDF installed:
 
 ```bash
-cd examples/esp32-s3-touch-lcd-4-pro-demo
+cd examples/touch_lcd_4-pro
 idf.py set-target esp32s3
 idf.py build
 idf.py -p <PORT> flash monitor

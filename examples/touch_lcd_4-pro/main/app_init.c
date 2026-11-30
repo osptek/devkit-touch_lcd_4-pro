@@ -6,7 +6,7 @@
 
 #include "esp_log.h"
 #include "driver/gpio.h"
-#include "driver/i2c.h"
+#include "driver/i2c_master.h"
 #include "driver/spi_master.h"
 #include "esp_lcd_panel_ops.h"
 #include "esp_lcd_panel_io.h"
@@ -25,7 +25,6 @@
 #define EXAMPLE_LCD_H_RES (480)
 #define EXAMPLE_LCD_V_RES (480)
 #define EXAMPLE_LCD_BIT_PER_PIXEL (18)
-#define EXAMPLE_RGB_BIT_PER_PIXEL (16)
 #define EXAMPLE_RGB_DATA_WIDTH (16)
 #define EXAMPLE_RGB_BOUNCE_BUFFER_SIZE (EXAMPLE_LCD_H_RES * CONFIG_EXAMPLE_LCD_RGB_BOUNCE_BUFFER_HEIGHT)
 
@@ -72,20 +71,20 @@
 
 static const char *TAG = "app_init";
 static esp_io_expander_handle_t s_io_expander;
+static i2c_master_bus_handle_t s_i2c_bus;
 
 static void init_i2c_bus(void)
 {
     ESP_LOGI(TAG, "Initialize shared I2C bus (SCL=GPIO4, SDA=GPIO5)");
-    const i2c_config_t i2c_conf = {
-        .mode = I2C_MODE_MASTER,
+    const i2c_master_bus_config_t bus_config = {
+        .i2c_port = TOUCH_HOST,
         .sda_io_num = EXAMPLE_PIN_NUM_TOUCH_SDA,
-        .sda_pullup_en = GPIO_PULLUP_ENABLE,
         .scl_io_num = EXAMPLE_PIN_NUM_TOUCH_SCL,
-        .scl_pullup_en = GPIO_PULLUP_ENABLE,
-        .master.clk_speed = 400 * 1000,
+        .clk_source = I2C_CLK_SRC_DEFAULT,
+        .glitch_ignore_cnt = 7,
+        .flags.enable_internal_pullup = true,
     };
-    ESP_ERROR_CHECK(i2c_param_config(TOUCH_HOST, &i2c_conf));
-    ESP_ERROR_CHECK(i2c_driver_install(TOUCH_HOST, i2c_conf.mode, 0, 0, 0));
+    ESP_ERROR_CHECK(i2c_new_master_bus(&bus_config, &s_i2c_bus));
 }
 
 IRAM_ATTR static bool rgb_lcd_on_vsync_event(esp_lcd_panel_handle_t panel, const esp_lcd_rgb_panel_event_data_t *edata, void *user_ctx)
@@ -146,7 +145,7 @@ void app_init(void)
 
     init_i2c_bus();
 
-    ESP_ERROR_CHECK(pca9557_new_i2c(TOUCH_HOST, PCA9557_I2C_ADDRESS, &s_io_expander));
+    ESP_ERROR_CHECK(pca9557_new_i2c(s_i2c_bus, PCA9557_I2C_ADDRESS, &s_io_expander));
     ESP_ERROR_CHECK(esp_io_expander_set_dir(s_io_expander, PCA9557_LCD_BACKLIGHT, IO_EXPANDER_OUTPUT));
     ESP_ERROR_CHECK(esp_io_expander_set_level(s_io_expander, PCA9557_LCD_BACKLIGHT,
                                              EXAMPLE_LCD_BK_LIGHT_OFF_LEVEL));
@@ -169,9 +168,9 @@ void app_init(void)
     esp_lcd_panel_handle_t lcd_handle = NULL;
     esp_lcd_rgb_panel_config_t rgb_config = {
         .clk_src = LCD_CLK_SRC_DEFAULT,
-        .psram_trans_align = 64,
+        .dma_burst_size = 64,
         .data_width = EXAMPLE_RGB_DATA_WIDTH,
-        .bits_per_pixel = EXAMPLE_RGB_BIT_PER_PIXEL,
+        .in_color_format = LCD_COLOR_FMT_RGB565,
         .de_gpio_num = EXAMPLE_LCD_IO_RGB_DE,
         .pclk_gpio_num = EXAMPLE_LCD_IO_RGB_PCLK,
         .vsync_gpio_num = EXAMPLE_LCD_IO_RGB_VSYNC,
@@ -195,19 +194,23 @@ void app_init(void)
             EXAMPLE_LCD_IO_RGB_DATA14,
             EXAMPLE_LCD_IO_RGB_DATA15,
         },
-        .timings ={                                 \
-        .pclk_hz = 21 * 1000 * 1000,                \
-        .h_res = 480,                               \
-        .v_res = 480,                               \
-        .hsync_pulse_width = 10,                    \
-        .hsync_back_porch = 10,                     \
-        .hsync_front_porch = 20,                    \
-        .vsync_pulse_width = 10,                    \
-        .vsync_back_porch = 10,                     \
-        .vsync_front_porch = 10,                    \
-        .flags.pclk_active_neg = false,             \
+        .timings = {
+            .pclk_hz = 21 * 1000 * 1000,
+            .h_res = 480,
+            .v_res = 480,
+            .hsync_pulse_width = 10,
+            .hsync_back_porch = 10,
+            .hsync_front_porch = 20,
+            .vsync_pulse_width = 10,
+            .vsync_back_porch = 10,
+            .vsync_front_porch = 10,
+            .flags = {
+                .pclk_active_neg = false,
+            },
         },
-        .flags.fb_in_psram = true,
+        .flags = {
+            .fb_in_psram = true,
+        },
         .num_fbs = LVGL_PORT_LCD_RGB_BUFFER_NUMS,
         .bounce_buffer_size_px = EXAMPLE_RGB_BOUNCE_BUFFER_SIZE,
     };
@@ -240,7 +243,6 @@ void app_init(void)
     esp_lcd_touch_handle_t tp_handle = NULL;
 #if CONFIG_EXAMPLE_LCD_TOUCH_CONTROLLER_FT6336U
     esp_lcd_panel_io_handle_t tp_io_handle = NULL;
-    /* 使用 legacy i2c_driver 时，总线时钟已在 i2c_config_t 中配置；此处 scl_speed_hz 必须为 0（ESP-IDF 5.5+）。 */
     const esp_lcd_panel_io_i2c_config_t tp_io_config = {
         .dev_addr = ESP_LCD_TOUCH_IO_I2C_FT6x36_ADDRESS,
         .control_phase_bytes = 1,
@@ -250,11 +252,11 @@ void app_init(void)
         .flags = {
             .disable_control_phase = 1,
         },
-        .scl_speed_hz = 0,
+        .scl_speed_hz = 100 * 1000,
     };
 
     ESP_LOGI(TAG, "Initialize I2C panel IO (FT6336U)");
-    ESP_ERROR_CHECK(esp_lcd_new_panel_io_i2c((esp_lcd_i2c_bus_handle_t)TOUCH_HOST, &tp_io_config, &tp_io_handle));
+    ESP_ERROR_CHECK(esp_lcd_new_panel_io_i2c(s_i2c_bus, &tp_io_config, &tp_io_handle));
 
     ESP_LOGI(TAG, "Initialize FT6336U touch controller");
     const esp_lcd_touch_config_t tp_cfg = {
@@ -287,11 +289,17 @@ void app_init(void)
     ESP_ERROR_CHECK(lvgl_port_init(lcd_handle, tp_handle));
 
     esp_lcd_rgb_panel_event_callbacks_t cbs = {
-#if EXAMPLE_RGB_BOUNCE_BUFFER_SIZE > 0
-        .on_bounce_frame_finish = rgb_lcd_on_vsync_event,
-#else
-        .on_vsync = rgb_lcd_on_vsync_event,
-#endif
+        .on_frame_buf_complete = rgb_lcd_on_vsync_event,
     };
     esp_lcd_rgb_panel_register_event_callbacks(lcd_handle, &cbs, NULL);
+}
+
+i2c_master_bus_handle_t app_get_i2c_bus(void)
+{
+    return s_i2c_bus;
+}
+
+esp_io_expander_handle_t app_get_io_expander(void)
+{
+    return s_io_expander;
 }

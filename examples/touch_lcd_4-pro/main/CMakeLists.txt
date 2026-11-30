@@ -6,6 +6,7 @@ idf_component_register(
         "pca9557/pca9557.c"
         "modbus_port/modbus_port.c"
         "demo_ui/demo_ui.c"
+        "audio_selftest.c"
     INCLUDE_DIRS
         "."
         "pca9557"
@@ -13,6 +14,7 @@ idf_component_register(
         "demo_ui"
     REQUIRES
         driver
+        esp_driver_i2s
         esp_lcd
         esp_lcd_st7701
         esp_lcd_touch_ft6336u
@@ -20,4 +22,5 @@ idf_component_register(
         esp_io_expander
         lvgl
         esp-modbus
+        esp_codec_dev
 )
