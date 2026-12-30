@@ -21,7 +21,7 @@ Pro adds an **ES8311 audio codec, NS4150B amplifier**, and microphone/speaker pa
 | **Audio** | ES8311 · NS4150B · MIC / SPEAKER |
 | **Expansion** | RS485 · PCA9557 · isolated I/O |
 
-Start with the dedicated LVGL 9 + RS485 Modbus example in this repository.
+Choose the [hardware demo](./examples/touch_lcd_4-pro/) or the [XiaoZhi voice assistant](./examples/xiaozhi-esp32/README_EN.md). Both are standalone ESP-IDF projects.
 
 **Start here**　[Examples](#examples) · [Hardware Resources](#hardware-resources) · [Documentation](#documentation)
 
@@ -157,8 +157,9 @@ Pro-only demo: RGB ST7701 (480×480) + FT6336U touch, RS485 Modbus, PCA9557, and
 | Description | Path |
 | ----------- | ---- |
 | Touch-4 Pro demo (LVGL 9 · RS485 · onboard audio) | [`examples/touch_lcd_4-pro/`](./examples/touch_lcd_4-pro/) |
+| XiaoZhi voice assistant (wake word, touch and animated face) | [Setup and flashing](./examples/xiaozhi-esp32/README_EN.md) |
 
-With ESP-IDF installed:
+The commands below build the hardware demo. For voice setup, see the [XiaoZhi guide](./examples/xiaozhi-esp32/README_EN.md).
 
 ```bash
 cd examples/touch_lcd_4-pro

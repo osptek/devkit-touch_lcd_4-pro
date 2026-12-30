@@ -21,7 +21,7 @@ Pro 版在 3.95 英寸 480×480 触摸屏和 **ESP32-S3-WROOM-1-N16R8** 基础�
 | **音频** | ES8311 · NS4150B · MIC / SPEAKER |
 | **扩展** | RS485 · PCA9557 · 光耦隔离 I/O |
 
-本仓库提供 LVGL 9 + RS485 Modbus 专用示例，可从示例工程直接开始。
+仓库提供两个独立的 ESP-IDF 示例，可直接运行[综合测试](./examples/touch_lcd_4-pro/)或体验[小智语音助手](./examples/xiaozhi-esp32/)。
 
 **从这里开始**　[示例工程](#示例工程) · [硬件资源](#硬件资源) · [相关资料](#相关资料)
 
@@ -157,8 +157,9 @@ Pro 版在 3.95 英寸 480×480 触摸屏和 **ESP32-S3-WROOM-1-N16R8** 基础�
 | 说明 | 路径 |
 | ---- | ---- |
 | Touch-4 Pro 演示（LVGL 9 · RS485 · 板载音频） | [`examples/touch_lcd_4-pro/`](./examples/touch_lcd_4-pro/) |
+| 小智语音助手（语音唤醒 · 触摸对话 · 480×480 动态表情） | [小智示例与烧录说明](./examples/xiaozhi-esp32/) |
 
-在已安装 ESP-IDF 的环境下：
+以下命令用于综合测试。小智的编译、配网和激活步骤见[小智说明](./examples/xiaozhi-esp32/README.md)。
 
 ```bash
 cd examples/touch_lcd_4-pro

@@ -1,0 +1,8 @@
+{
+    "manufacturer": "osptek",
+    "type": "osptek-4-pro",
+    "target": "esp32s3",
+    "builds": [
+        {"name": "osptek-4-pro", "sdkconfig_append": ["CONFIG_USE_DEFAULT_MESSAGE_STYLE=y"]}
+    ]
+}
